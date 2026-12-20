@@ -40,8 +40,9 @@ function ItemRow({
   t: (k: string, p?: Record<string, string | number>) => string
 }) {
   return (
+    // two-line card: line 1 = tick · serial · code · name, line 2 = unit (+ qty when ticked)
     <div
-      className={`nb-card !rounded-2xl p-3 flex items-center gap-3 cursor-pointer ${checked ? 'item-on' : ''}`}
+      className={`nb-card !rounded-2xl p-3 cursor-pointer ${checked ? 'item-on' : ''}`}
       role="checkbox"
       aria-checked={checked}
       aria-label={`${serial}. ${hiName} / ${enName}`}
@@ -54,44 +55,50 @@ function ItemRow({
         }
       }}
     >
-      <Tick on={checked} />
-      <span className="font-mono font-bold text-lg w-7 text-center shrink-0" aria-hidden="true">
-        {serial}
-      </span>
-      <span className="font-mono text-[11px] bg-mustard border-2 border-line rounded-md px-1.5 py-0.5 shrink-0" aria-hidden="true">
-        {codeChip}
-      </span>
-      <span className="flex-1 min-w-0">
-        <span className="block font-hindi text-xl sm:text-2xl leading-tight truncate">{hiName}</span>
-        <span className="block font-grotesk text-xs opacity-60 truncate">{enName}</span>
-      </span>
-      <span className="font-mono text-[10px] uppercase border-2 border-line rounded-md px-1.5 py-0.5 shrink-0">
-        {unitHi}
-      </span>
-      {checked && (
-        <span className="shrink-0" onClick={(e) => e.stopPropagation()}>
-          <input
-            className="nb-input !min-h-[40px] !w-20 font-mono !px-2 text-center"
-            inputMode="numeric"
-            placeholder={t('qty_ph')}
-            aria-label={`${t('qty')} ${hiName}`}
-            value={qty}
-            onChange={(e) => onQty(e.target.value.replace(/[^0-9./]/g, ''))}
-          />
+      {/* line 1 */}
+      <div className="flex items-start gap-2.5 min-w-0">
+        <span className="pt-0.5 shrink-0">
+          <Tick on={checked} size={28} />
         </span>
-      )}
-      {onRemove && (
-        <button
-          className="nb-btn-coral !min-h-[40px] !min-w-[40px] !px-0 shrink-0"
-          aria-label={`${t('delete')} ${hiName}`}
-          onClick={(e) => {
-            e.stopPropagation()
-            onRemove()
-          }}
-        >
-          <Trash2 size={18} strokeWidth={2.5} />
-        </button>
-      )}
+        <span className="font-mono font-bold text-lg w-7 text-center shrink-0 pt-0.5" aria-hidden="true">
+          {serial}
+        </span>
+        <span className="font-mono text-[11px] bg-mustard border-2 border-line rounded-md px-1.5 py-0.5 shrink-0 text-black mt-1" aria-hidden="true">
+          {codeChip}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-hindi text-lg leading-snug break-words">{hiName}</span>
+          {enName && <span className="block font-grotesk text-xs opacity-60 leading-tight break-words">{enName}</span>}
+        </span>
+      </div>
+      {/* line 2 */}
+      <div className="flex items-center gap-2 mt-2 pl-[44px]">
+        <span className="font-mono text-[10px] uppercase border-2 border-line rounded-md px-1.5 py-0.5 shrink-0">{unitHi}</span>
+        {checked && (
+          <span onClick={(e) => e.stopPropagation()} className="min-w-0">
+            <input
+              className="nb-input !min-h-[40px] w-32 font-mono !px-2 text-center"
+              inputMode="numeric"
+              placeholder={t('qty_ph')}
+              aria-label={`${t('qty')} ${hiName}`}
+              value={qty}
+              onChange={(e) => onQty(e.target.value.replace(/[^0-9./]/g, ''))}
+            />
+          </span>
+        )}
+        {onRemove && (
+          <button
+            className="nb-btn-coral !min-h-[40px] !min-w-[40px] !px-0 shrink-0 ml-auto"
+            aria-label={`${t('delete')} ${hiName}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              onRemove()
+            }}
+          >
+            <Trash2 size={18} strokeWidth={2.5} />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
@@ -172,84 +179,87 @@ export default function Checklist() {
     <div>
       <PageTitle chip={t('checklist_chip')} title={t('checklist_title')} sub={t('checklist_sub')} />
 
-      {/* sticky controls */}
-      <div className="sticky top-[60px] sm:top-[64px] z-30 -mx-1 px-1 pt-1 pb-2">
-        <div className="nb-card p-3 sm:p-4">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="sm:w-52">
-              <FieldLabel>{t('month')}</FieldLabel>
-              <select
-                className="nb-select font-hindi"
-                aria-label={t('month')}
-                value={draft.monthIndex}
-                onChange={(e) => updateDraft({ monthIndex: Number(e.target.value) })}
-              >
-                {months.map((m, i) => (
-                  <option key={m} value={i}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex-1">
-              <FieldLabel>{t('search')}</FieldLabel>
-              <div className="relative">
-                <Search size={18} strokeWidth={2.5} className="absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                <input
-                  className="nb-input pl-10 font-hindi"
-                  placeholder={t('search_items')}
-                  aria-label={t('search')}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-            </div>
+      {/* G: only the search box + progress text are sticky, one compact 56px bar */}
+      <div className="sticky top-16 z-30 bg-bg -mx-4 px-4 border-b-3 border-line">
+        <div className="flex items-center gap-2.5 h-[53px]">
+          <div className="relative flex-1 min-w-0">
+            <Search size={18} strokeWidth={2.5} className="absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              className="nb-input font-hindi"
+              style={{ paddingLeft: 44 }}
+              placeholder={t('search_items')}
+              aria-label={t('search')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
-
-          <div className="flex items-center gap-3 mt-3">
-            <ProgressBar pct={(selectedCount / 70) * 100} />
-            <span className="font-mono font-bold text-sm whitespace-nowrap" aria-live="polite">
-              {t('selected_count', { n: selectedCount, t: 70 })}
-            </span>
-            <button className="nb-btn-white !text-sm !px-3 font-hindi" onClick={() => setMany(ITEMS.map((i) => i.serial), true)}>
-              <CheckSquare size={16} strokeWidth={2.5} />
-              {t('select_all')}
-            </button>
-            <button
-              className="nb-btn-coral !text-sm !px-3 font-hindi"
-              onClick={() => {
-                setMany(ITEMS.map((i) => i.serial), false)
-                draft.custom.forEach((c, i) => toggleCustom(i, false))
-              }}
-            >
-              {t('clear_all')}
-            </button>
-          </div>
+          <span className="font-mono font-bold text-sm whitespace-nowrap shrink-0" aria-live="polite">
+            {t('selected_count', { n: selectedCount, t: 70 })}
+          </span>
         </div>
       </div>
 
-      {/* tabs */}
-      {!searching && (
-        <div className="flex gap-2 mt-2 mb-4 flex-wrap" role="tablist">
-          {(
-            [
-              ['food', t('tab_food')],
-              ['daily', t('tab_daily')],
-              ['custom', t('tab_custom')],
-            ] as const
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={tab === k}
-              className={`nb-btn font-hindi !text-sm sm:!text-base !px-3 !py-2 ${tab === k ? 'bg-black text-white dark:bg-[#FFF8EC] dark:text-[#14110F]' : 'bg-card'}`}
-              onClick={() => setTab(k)}
+      {/* G: month, tabs and buttons in a normal non-sticky area above the list */}
+      <div className="flex flex-col gap-3 mt-4 mb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <FieldLabel>{t('month')}</FieldLabel>
+            <select
+              className="nb-select font-hindi w-full"
+              aria-label={t('month')}
+              value={draft.monthIndex}
+              onChange={(e) => updateDraft({ monthIndex: Number(e.target.value) })}
             >
-              {label}
-            </button>
-          ))}
+              {months.map((m, i) => (
+                <option key={m} value={i}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex-1 min-w-0 hidden sm:flex items-center pb-1" aria-hidden="true">
+            <ProgressBar pct={(selectedCount / 70) * 100} />
+          </div>
         </div>
-      )}
+
+        {!searching && (
+          <div className="flex gap-2 flex-wrap" role="tablist">
+            {(
+              [
+                ['food', t('tab_food')],
+                ['daily', t('tab_daily')],
+                ['custom', t('tab_custom')],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                role="tab"
+                aria-selected={tab === k}
+                className={`nb-btn font-hindi !text-sm sm:!text-base !px-3 !py-2 ${tab === k ? 'bg-black text-white dark:bg-[#FFF8EC] dark:text-[#14110F]' : 'bg-card'}`}
+                onClick={() => setTab(k)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          <button className="nb-btn-white font-hindi !text-sm sm:!text-base" onClick={() => setMany(ITEMS.map((i) => i.serial), true)}>
+            <CheckSquare size={16} strokeWidth={2.5} />
+            {t('select_all')}
+          </button>
+          <button
+            className="nb-btn-coral font-hindi !text-sm sm:!text-base"
+            onClick={() => {
+              setMany(ITEMS.map((i) => i.serial), false)
+              draft.custom.forEach((c, i) => toggleCustom(i, false))
+            }}
+          >
+            {t('clear_all')}
+          </button>
+        </div>
+      </div>
 
       {/* list */}
       <div className="flex flex-col gap-2.5">
