@@ -12,15 +12,28 @@ import App from './App'
 import { AppProvider } from './state/AppProvider'
 import { ToastProvider } from './lib/toast'
 import { registerSW } from 'virtual:pwa-register'
+import { installZoomGuard } from './lib/zoom'
+import { initStorage, requestPersist } from './lib/storage'
+import { loadFolder } from './lib/fs'
 
 registerSW({ immediate: true })
+installZoomGuard()
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <AppProvider>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
-    </AppProvider>
-  </React.StrictMode>,
-)
+// All app data now lives in IndexedDB (localStorage is migrated automatically).
+// Hydrate before the first render so React state starts with the real values.
+initStorage()
+  .catch(() => undefined)
+  .then(() => {
+    requestPersist()
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <React.StrictMode>
+        <ToastProvider>
+          <AppProvider>
+            <App />
+          </AppProvider>
+        </ToastProvider>
+      </React.StrictMode>,
+    )
+    // reconnect the backup folder she chose earlier (permission re-check)
+    void loadFolder().catch(() => undefined)
+  })

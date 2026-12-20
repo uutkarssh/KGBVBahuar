@@ -13,6 +13,7 @@
     "@fontsource/space-grotesk": "^5.0.22",
     "@fontsource/space-mono": "^5.0.22",
     "html2canvas": "^1.4.1",
+    "idb-keyval": "^6.3.0",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.454.0",
     "react": "^18.3.1",

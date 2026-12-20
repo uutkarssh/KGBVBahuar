@@ -22,9 +22,13 @@ export interface AppContextValue {
   toggleCustom: (index: number, checked: boolean) => void
   setCustomQty: (index: number, qty: string) => void
   history: HistoryEntry[]
-  saveHistory: () => HistoryEntry
+  saveHistory: (pdfBlob?: Blob) => HistoryEntry
   deleteHistory: (id: string) => void
   historyEntry: (id: string | null) => HistoryEntry | null
+  lastPdfTs: number | null
+  setLastPdf: (ts: number) => void
+  lastBackup: number | null
+  setLastBackup: (ts: number) => void
   searchSeed: string
   pushSearch: (q: string) => void
   clearSearchSeed: () => void

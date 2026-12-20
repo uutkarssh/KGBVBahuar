@@ -36,6 +36,8 @@ export interface Draft {
 export interface HistoryEntry extends Draft {
   id: string
   savedAt: number
+  /** size in bytes of the PDF Blob stored in IndexedDB (kgbv.pdf.<id>) */
+  pdfSize?: number
 }
 
 export const APP_VERSION = '1.0.0'

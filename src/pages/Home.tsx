@@ -8,7 +8,7 @@ import { MONTHS_EN, MONTHS_HI } from '../i18n'
 import { useToast } from '../lib/toast'
 
 export default function Home() {
-  const { t, lang, settings, draft, replaceDraft } = useApp()
+  const { t, lang, settings, draft, replaceDraft, lastPdfTs } = useApp()
   const navigate = useNavigate()
   const toast = useToast()
   const [confirmNew, setConfirmNew] = useState(false)
@@ -16,14 +16,7 @@ export default function Home() {
   const selected = useMemo(() => countSelected(draft), [draft])
   const hasDraft = selected > 0 || draft.custom.length > 0
 
-  const lastPdf = (() => {
-    try {
-      const v = localStorage.getItem('kgbv.lastPdf')
-      return v ? new Date(Number(v)) : null
-    } catch {
-      return null
-    }
-  })()
+  const lastPdf = lastPdfTs ? new Date(lastPdfTs) : null
 
   const startNew = () => {
     if (hasDraft) {
