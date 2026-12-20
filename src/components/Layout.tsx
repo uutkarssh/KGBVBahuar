@@ -133,11 +133,18 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       {/* ------- main column ------- */}
       <div className="flex-1 min-w-0 flex flex-col z-10">
-        {/* C: sticky header — one non-wrapping row on mobile:
-            logo · offline dot · HI/EN · theme cycle · install */}
-        <header className="sticky top-0 z-40 bg-bg border-b-3 border-line px-4 h-16 flex items-center">
-          <div className="flex items-center gap-2 sm:gap-3 max-w-6xl mx-auto w-full flex-nowrap">
-            <img src={logoUrl} alt="" className="lg:hidden w-10 h-10 rounded-lg border-2 border-line shrink-0" />
+        {/* C: sticky header — mobile (<640px): one non-wrapping space-between row
+            of equal 44px controls (logo · offline square · HI/EN 96×44 ·
+            theme cycle · install), 16px side padding + 4px extra right/bottom
+            so the hard shadows are never clipped. sm+: the full layout. */}
+        <header className="sticky top-0 z-40 bg-bg border-b-3 border-line">
+          <div className="max-w-6xl mx-auto w-full flex items-center flex-nowrap justify-between gap-2 pt-2 pr-5 pb-3 pl-4 sm:h-16 sm:justify-start sm:gap-3 sm:pt-0 sm:pr-4 sm:pb-0 sm:pl-4 lg:px-6">
+            <img
+              src={logoUrl}
+              alt=""
+              className="lg:hidden w-11 h-11 rounded-lg border-3 border-line shrink-0"
+              style={{ boxShadow: '2px 2px 0 var(--c-line)' }}
+            />
 
             <div className="hidden lg:flex flex-1 max-w-md">
               <div className="relative w-full">
@@ -153,9 +160,9 @@ export default function Layout({ children }: { children: ReactNode }) {
               </div>
             </div>
 
-            {/* offline badge: small dot on mobile, full text from sm up */}
+            {/* offline badge: 44×44 dot square on mobile, full text chip from sm up */}
             <span
-              className={`nb-chip shrink-0 ${!online ? 'bg-coral text-black' : offlineReady ? 'bg-teal text-black' : ''}`}
+              className={`nb-chip shrink-0 hm-sq ${!online ? 'bg-coral text-black' : offlineReady ? 'bg-teal text-black' : ''}`}
               title={online ? t('offline_ready') : t('offline_mode')}
             >
               <span
@@ -167,11 +174,12 @@ export default function Layout({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">{online ? t('offline_ready') : t('offline_mode')}</span>
             </span>
 
-            <div className="nb-seg shrink-0" role="radiogroup" aria-label={t('language')}>
+            {/* HI/EN toggle: 96×44 on mobile */}
+            <div className="nb-seg shrink-0 hm-lang" role="radiogroup" aria-label={t('language')}>
               <button
                 role="radio"
                 aria-checked={lang === 'hi'}
-                className={`${lang === 'hi' ? 'on' : ''} min-h-[40px] min-w-[38px] px-2 sm:min-h-[44px] sm:min-w-[44px] sm:px-3`}
+                className={lang === 'hi' ? 'on' : ''}
                 onClick={() => setLang('hi')}
               >
                 हिं
@@ -179,21 +187,21 @@ export default function Layout({ children }: { children: ReactNode }) {
               <button
                 role="radio"
                 aria-checked={lang === 'en'}
-                className={`${lang === 'en' ? 'on' : ''} min-h-[40px] min-w-[38px] px-2 sm:min-h-[44px] sm:min-w-[44px] sm:px-3`}
+                className={lang === 'en' ? 'on' : ''}
                 onClick={() => setLang('en')}
               >
                 EN
               </button>
             </div>
 
-            {/* mobile: one button cycling light → dark → system */}
+            {/* mobile: one 44×44 button cycling light → dark → system */}
             <button
-              className="nb-btn-white shrink-0 !min-h-[40px] !min-w-[40px] !px-0 sm:hidden"
+              className="nb-btn-white shrink-0 hm-sq sm:hidden"
               onClick={() => setTheme(nextTheme)}
               title={`${t('theme')}: ${t(themeTitleKey)} → ${t(nextThemeTitleKey)}`}
               aria-label={`${t('theme')}: ${t(themeTitleKey)}`}
             >
-              <CycleIcon size={18} strokeWidth={2.5} />
+              <CycleIcon size={20} strokeWidth={2.5} />
             </button>
 
             {/* sm and up: explicit three-way switch */}
@@ -218,8 +226,8 @@ export default function Layout({ children }: { children: ReactNode }) {
               ))}
             </div>
 
-            <button className="nb-btn-yellow shrink-0 !px-3" onClick={onInstallClick} aria-label={t('install_app')}>
-              <Download size={18} strokeWidth={2.5} />
+            <button className="nb-btn-yellow shrink-0 !px-3 hm-sq" onClick={onInstallClick} aria-label={t('install_app')}>
+              <Download size={20} strokeWidth={2.5} />
               <span className="hidden sm:inline font-hindi">{t('install_app')}</span>
             </button>
           </div>

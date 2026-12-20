@@ -180,7 +180,7 @@ export default function Checklist() {
       <PageTitle chip={t('checklist_chip')} title={t('checklist_title')} sub={t('checklist_sub')} />
 
       {/* G: only the search box + progress text are sticky, one compact 56px bar */}
-      <div className="sticky top-16 z-30 bg-bg -mx-4 px-4 border-b-3 border-line">
+      <div className="sticky top-[67px] sm:top-16 z-30 bg-bg -mx-4 px-4 border-b-3 border-line">
         <div className="flex items-center gap-2.5 h-[53px]">
           <div className="relative flex-1 min-w-0">
             <Search size={18} strokeWidth={2.5} className="absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
