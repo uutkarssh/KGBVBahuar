@@ -90,7 +90,7 @@ export default function Home() {
         <StatCard
           small
           icon={<FileDown size={20} strokeWidth={2.5} />}
-          value={lastPdf ? `${String(lastPdf.getDate()).padStart(2, '0')}/${String(lastPdf.getMonth() + 1).padStart(2, '0')}/${lastPdf.getFullYear()}` : t('never')}
+          value={lastPdf ? `${String(lastPdf.getDate()).padStart(2, '0')}/${String(lastPdf.getMonth() + 1).padStart(2, '0')}/${String(lastPdf.getFullYear()).slice(-2)}` : t('never')}
           label={t('stat_last_pdf')}
           arrowColor="#FF5D8F"
         />

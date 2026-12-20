@@ -136,7 +136,7 @@ export function StatCard({
           {icon}
         </div>
         <div className="min-w-0">
-          <div className={`font-mono font-bold leading-none truncate ${small ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'}`}>{value}</div>
+          <div className={`font-mono font-bold leading-none truncate ${small ? 'text-sm sm:text-lg' : 'text-xl sm:text-2xl'}`}>{value}</div>
           <div className="font-hindi text-xs sm:text-sm opacity-70 truncate">{label}</div>
         </div>
       </div>
