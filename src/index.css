@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-bg: #fff8ec;
+  --c-card: #ffffff;
+  --c-ink: #111111;
+  --c-line: #000000;
+}
+
+.dark {
+  --c-bg: #14110f;
+  --c-card: #1f1b18;
+  --c-ink: #fff8ec;
+  --c-line: #fff8ec;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  @apply bg-bg text-ink;
+  font-family: 'Space Grotesk', 'Bakbak One', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-hindi {
+  font-family: 'Bakbak One', sans-serif;
+}
+
+::selection {
+  background: #ffd93d;
+  color: #000;
+}
+
+/* ---------- neo-brutalism primitives ---------- */
+
+.nb-card {
+  @apply border-3 border-line bg-card rounded-2xl;
+  box-shadow: 4px 4px 0 var(--c-line);
+}
+
+.nb-card-lg {
+  @apply border-3 border-line bg-card rounded-2xl;
+  box-shadow: 6px 6px 0 var(--c-line);
+}
+
+.nb-btn {
+  @apply inline-flex items-center justify-center gap-2 border-3 border-line rounded-xl font-semibold select-none cursor-pointer;
+  @apply min-h-[44px] px-4 py-2 text-center;
+  box-shadow: 4px 4px 0 var(--c-line);
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.nb-btn:active,
+.nb-btn.pressed {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--c-line);
+}
+
+.nb-btn:focus-visible,
+.nb-card:focus-within {
+  outline: 3px dashed #a78bfa;
+  outline-offset: 2px;
+}
+
+.nb-btn-yellow {
+  @apply nb-btn bg-mustard text-black;
+}
+
+.nb-btn-white {
+  @apply nb-btn bg-card text-ink;
+}
+
+.nb-btn-black {
+  @apply nb-btn bg-black text-white;
+}
+
+.dark .nb-btn-black {
+  @apply text-[#14110f] bg-[#FFF8EC];
+}
+
+.nb-btn-coral {
+  @apply nb-btn bg-coral text-black;
+}
+
+.nb-btn-grape {
+  @apply nb-btn bg-grape text-black;
+}
+
+.nb-input {
+  @apply border-3 border-line bg-card text-ink rounded-xl px-3 min-h-[44px] w-full;
+  box-shadow: 4px 4px 0 var(--c-line);
+}
+
+.nb-input:focus {
+  outline: none;
+  @apply border-teal;
+  box-shadow: 4px 4px 0 #4ecdc4;
+}
+
+.nb-select {
+  @apply nb-input appearance-none pr-8 cursor-pointer font-semibold;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.dark .nb-select {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFF8EC' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.nb-chip {
+  @apply inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest border-2 border-line rounded-full px-3 py-1 bg-card;
+}
+
+/* chunky pill switch (segmented control) */
+.nb-seg {
+  @apply inline-flex border-3 border-line rounded-full bg-card overflow-hidden;
+  box-shadow: 4px 4px 0 var(--c-line);
+}
+
+.nb-seg button {
+  @apply min-h-[44px] min-w-[44px] px-3 font-mono text-xs uppercase font-bold cursor-pointer flex items-center justify-center gap-1;
+  color: var(--c-ink);
+  background: transparent;
+}
+
+.nb-seg button.on {
+  background: #000;
+  color: #fff;
+}
+
+.dark .nb-seg button.on {
+  background: #fff8ec;
+  color: #14110f;
+}
+
+/* big checkbox 28px */
+.ckbox {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  @apply border-3 border-line rounded-md bg-card flex items-center justify-center cursor-pointer;
+}
+
+.ckbox.on {
+  @apply bg-teal;
+}
+
+/* item card when ticked */
+.item-on {
+  background: #dff6f1;
+}
+
+.dark .item-on {
+  background: #24433f;
+}
+
+/* progress bar */
+.nb-bar {
+  @apply border-3 border-line rounded-full bg-card overflow-hidden;
+}
+
+.nb-bar > div {
+  @apply bg-teal border-r-3 border-line h-full;
+  transition: width 0.2s ease;
+}
+
+/* dashed divider under titles */
+.title-divider {
+  @apply border-t-[3px] border-dashed border-line w-full mt-2;
+}
+
+/* toast */
+.nb-toast {
+  @apply border-3 border-line rounded-xl px-4 py-3 font-semibold shadow-none;
+  box-shadow: 4px 4px 0 var(--c-line);
+  animation: toast-in 0.18s ease;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* mobile bottom nav */
+.nb-tabbar {
+  @apply fixed bottom-0 inset-x-0 z-40 border-t-3 border-line bg-card flex lg:hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nb-tab {
+  @apply flex-1 flex flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] cursor-pointer border-x-2 border-transparent;
+}
+
+.nb-tab.on {
+  @apply bg-black text-white rounded-t-xl border-x-3 border-line;
+}
+
+.dark .nb-tab.on {
+  background: #fff8ec;
+  color: #14110f;
+}
+
+/* hidden A4 capture sheet */
+#pdf-sheet {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: -1;
+}
+
+/* the A4 government sheet (used for capture, preview and print) */
+.kgbv-sheet table {
+  border-collapse: collapse;
+}
+
+.kgbv-sheet .sh {
+  border: 1px solid #000;
+  padding: 1px 2px;
+  text-align: center;
+  color: #000;
+}
+
+.kgbv-sheet .sc {
+  border: 1px solid #000;
+  padding: 0 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #000;
+  line-height: 21px;
+}
+
+@media print {
+  #root {
+    display: none !important;
+  }
+  #pdf-sheet {
+    position: static !important;
+    left: auto !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
