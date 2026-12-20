@@ -16,10 +16,21 @@
   --c-line: #fff8ec;
 }
 
-/* B: never scroll sideways, even if some child accidentally overflows */
-html,
-body {
+/* B: never scroll sideways, even if some child accidentally overflows.
+   IMPORTANT: body must NOT use overflow-x: hidden — that turns body into
+   a second scroll container; combined with overscroll-behavior: none (the
+   native-feel rule below) Chrome latches every touch gesture onto the
+   un-scrollable body scroller and touch scrolling dies completely.
+   overflow-x: clip clips sideways without creating a scroll container.
+   (Older browsers without clip support ignore it → body stays visible →
+   still scrolls; max-width: 100vw remains the sideways net there.) */
+html {
   overflow-x: hidden;
+  max-width: 100vw;
+}
+
+body {
+  overflow-x: clip;
   max-width: 100vw;
 }
 
