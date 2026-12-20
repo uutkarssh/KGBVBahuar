@@ -17,6 +17,8 @@ import {
 } from 'lucide-react'
 import { useApp } from '../state/AppProvider'
 import { useInstallPrompt, useOfflineReady, useOnline } from '../lib/pwa'
+import { useToast } from '../lib/toast'
+import { countSelected } from '../types'
 import type { ThemeMode } from '../types'
 import logoUrl from '../assets/logo.png'
 
@@ -40,11 +42,15 @@ const NAV = [
   { to: '/settings', key: 'nav_settings', icon: SettingsIcon },
 ]
 
+const THEME_ORDER: ThemeMode[] = ['light', 'dark', 'system']
+const THEME_ICON = { light: Sun, dark: Moon, system: Monitor } as const
+
 export default function Layout({ children }: { children: ReactNode }) {
-  const { t, lang, setLang, theme, setTheme } = useApp()
+  const { t, lang, setLang, theme, setTheme, draft } = useApp()
   const online = useOnline()
   const offlineReady = useOfflineReady()
   const { available, promptInstall } = useInstallPrompt()
+  const toast = useToast()
   const [installHint, setInstallHint] = useState(false)
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
@@ -53,6 +59,11 @@ export default function Layout({ children }: { children: ReactNode }) {
   useEffect(() => {
     setQuery('')
   }, [location.pathname])
+
+  const selectedCount = countSelected(draft)
+
+  // E: floating button lives on Home and Checklist only
+  const showFloat = location.pathname === '/' || location.pathname === '/checklist'
 
   const onInstallClick = async () => {
     const ok = await promptInstall()
@@ -63,6 +74,20 @@ export default function Layout({ children }: { children: ReactNode }) {
     navigate('/checklist')
     window.dispatchEvent(new CustomEvent('kgbv:search', { detail: query }))
   }
+
+  const onFloatClick = () => {
+    if (selectedCount === 0) {
+      toast.push(t('toast_none_selected'), 'info')
+      return
+    }
+    navigate('/review')
+  }
+
+  // C: single icon button cycling light → dark → system
+  const CycleIcon = THEME_ICON[theme]
+  const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % 3]
+  const themeTitleKey = theme === 'light' ? 'theme_light' : theme === 'dark' ? 'theme_dark' : 'theme_system'
+  const nextThemeTitleKey = nextTheme === 'light' ? 'theme_light' : nextTheme === 'dark' ? 'theme_dark' : 'theme_system'
 
   return (
     <div id="app-shell" className="min-h-screen flex relative">
@@ -98,7 +123,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="mt-auto flex flex-col gap-2">
-          <span className={`nb-chip justify-center ${online ? 'bg-lime' : 'bg-coral'}`}>
+          <span className={`nb-chip justify-center ${online ? 'bg-lime text-black' : 'bg-coral text-black'}`}>
             {online ? <Wifi size={14} strokeWidth={2.5} /> : <WifiOff size={14} strokeWidth={2.5} />}
             {online ? t('online') : t('offline')}
           </span>
@@ -108,10 +133,11 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       {/* ------- main column ------- */}
       <div className="flex-1 min-w-0 flex flex-col z-10">
-        {/* top bar */}
-        <header className="sticky top-0 z-40 bg-bg border-b-3 border-line px-3 sm:px-4 py-2.5">
-          <div className="flex items-center gap-2 sm:gap-3 max-w-6xl mx-auto">
-            <img src={logoUrl} alt="" className="lg:hidden w-10 h-10 rounded-lg border-2 border-line" />
+        {/* C: sticky header — one non-wrapping row on mobile:
+            logo · offline dot · HI/EN · theme cycle · install */}
+        <header className="sticky top-0 z-40 bg-bg border-b-3 border-line px-4 h-16 flex items-center">
+          <div className="flex items-center gap-2 sm:gap-3 max-w-6xl mx-auto w-full flex-nowrap">
+            <img src={logoUrl} alt="" className="lg:hidden w-10 h-10 rounded-lg border-2 border-line shrink-0" />
 
             <div className="hidden lg:flex flex-1 max-w-md">
               <div className="relative w-full">
@@ -127,23 +153,51 @@ export default function Layout({ children }: { children: ReactNode }) {
               </div>
             </div>
 
+            {/* offline badge: small dot on mobile, full text from sm up */}
             <span
-              className={`nb-chip ml-auto lg:ml-3 ${!online ? 'bg-coral' : offlineReady ? 'bg-teal' : ''}`}
-              title={t('offline_ready')}
+              className={`nb-chip shrink-0 ${!online ? 'bg-coral text-black' : offlineReady ? 'bg-teal text-black' : ''}`}
+              title={online ? t('offline_ready') : t('offline_mode')}
             >
-              {online ? t('offline_ready') : t('offline_mode')}
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 rounded-full border-2 border-line sm:hidden ${
+                  !online ? 'bg-[#7f1d1d]' : offlineReady ? 'bg-[#15803d]' : 'bg-mustard'
+                }`}
+              />
+              <span className="hidden sm:inline">{online ? t('offline_ready') : t('offline_mode')}</span>
             </span>
 
             <div className="nb-seg shrink-0" role="radiogroup" aria-label={t('language')}>
-              <button role="radio" aria-checked={lang === 'hi'} className={lang === 'hi' ? 'on' : ''} onClick={() => setLang('hi')}>
+              <button
+                role="radio"
+                aria-checked={lang === 'hi'}
+                className={`${lang === 'hi' ? 'on' : ''} min-h-[40px] min-w-[38px] px-2 sm:min-h-[44px] sm:min-w-[44px] sm:px-3`}
+                onClick={() => setLang('hi')}
+              >
                 हिं
               </button>
-              <button role="radio" aria-checked={lang === 'en'} className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
+              <button
+                role="radio"
+                aria-checked={lang === 'en'}
+                className={`${lang === 'en' ? 'on' : ''} min-h-[40px] min-w-[38px] px-2 sm:min-h-[44px] sm:min-w-[44px] sm:px-3`}
+                onClick={() => setLang('en')}
+              >
                 EN
               </button>
             </div>
 
-            <div className="nb-seg shrink-0" role="radiogroup" aria-label={t('theme')}>
+            {/* mobile: one button cycling light → dark → system */}
+            <button
+              className="nb-btn-white shrink-0 !min-h-[40px] !min-w-[40px] !px-0 sm:hidden"
+              onClick={() => setTheme(nextTheme)}
+              title={`${t('theme')}: ${t(themeTitleKey)} → ${t(nextThemeTitleKey)}`}
+              aria-label={`${t('theme')}: ${t(themeTitleKey)}`}
+            >
+              <CycleIcon size={18} strokeWidth={2.5} />
+            </button>
+
+            {/* sm and up: explicit three-way switch */}
+            <div className="nb-seg shrink-0 hidden sm:inline-flex" role="radiogroup" aria-label={t('theme')}>
               {(
                 [
                   ['light', Sun],
@@ -171,33 +225,40 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 px-3 sm:px-4 lg:px-6 py-5 sm:py-7 max-w-6xl w-full mx-auto">{children}</main>
+        <main className="flex-1 px-4 lg:px-6 pt-5 sm:pt-7 max-w-6xl w-full mx-auto !pb-[calc(64px+env(safe-area-inset-bottom)+96px)] lg:!pb-7">
+          {children}
+        </main>
 
-        {/* mobile floating Make-PDF button */}
-        {location.pathname !== '/review' && (
-          <NavLink
-            to="/review"
-            className="fixed z-40 bottom-[74px] inset-x-4 lg:hidden nb-btn-yellow font-hindi !text-lg !py-3 justify-center"
-            style={{ boxShadow: '4px 4px 0 var(--c-line)' }}
+        {/* E: floating Make-PDF button — Home + Checklist only, above the tab bar */}
+        {showFloat && (
+          <div
+            className="fixed z-40 left-0 right-0 lg:hidden flex justify-center pointer-events-none"
+            style={{ bottom: 'calc(64px + env(safe-area-inset-bottom) + 12px)' }}
           >
-            <FileText size={20} strokeWidth={2.5} />
-            {t('float_pdf')}
-          </NavLink>
+            <button
+              type="button"
+              className="nb-btn-yellow font-hindi !text-lg pointer-events-auto"
+              style={{ width: 'min(92%, 420px)', height: 52 }}
+              onClick={onFloatClick}
+            >
+              <FileText size={20} strokeWidth={2.5} />
+              {location.pathname === '/checklist' ? `${t('float_pdf')} (${selectedCount})` : t('float_pdf')}
+            </button>
+          </div>
         )}
 
-        {/* mobile bottom tabs */}
+        {/* D: mobile bottom tabs — fixed, 5 equal grid columns, safe-area aware */}
         <nav className="nb-tabbar" aria-label={t('app_name')}>
           {NAV.map(({ to, key, icon: Icon }) => {
             const active = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to)
             return (
               <NavLink key={to} to={to} end={to === '/'} className={`nb-tab ${active ? 'on' : ''}`} aria-label={t(key)}>
                 <Icon size={22} strokeWidth={2.5} />
-                <span className="font-hindi text-[10px] leading-tight text-center">{t(key)}</span>
+                <span className="nb-tab-label">{t(key)}</span>
               </NavLink>
             )
           })}
         </nav>
-        <div className="h-[76px] lg:hidden" />
       </div>
 
       {/* install hint modal */}

@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={{ push }}>
       {children}
       <div
-        className="fixed z-[100] bottom-24 lg:bottom-6 right-4 left-4 lg:left-auto lg:w-96 flex flex-col gap-2"
+        className="fixed z-[100] bottom-[calc(136px+env(safe-area-inset-bottom))] lg:bottom-6 right-4 left-4 lg:left-auto lg:w-96 flex flex-col gap-2"
         aria-live="polite"
         role="status"
       >
