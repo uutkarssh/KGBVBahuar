@@ -2,8 +2,12 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// GitHub Pages serves the site under /KGBVBahuar/, but Vercel serves dist/ at
+// the site root. VERCEL is set automatically in every Vercel build.
+const base = process.env.VERCEL ? '/' : '/KGBVBahuar/'
+
 export default defineConfig({
-  base: '/KGBVBahuar/',
+  base,
   plugins: [
     react(),
     VitePWA({
