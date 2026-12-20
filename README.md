@@ -35,15 +35,39 @@ All 70 items live in [`src/data/items.ts`](src/data/items.ts) as one array:
   (they are derived automatically: serial 1–52 food, 53–70 daily use).
 - Build and push to `main` — the workflow deploys it.
 
-## Deploy (GitHub Pages)
+## Deploy
 
-Deploying is automatic: `.github/workflows/deploy.yml` runs on every push to `main`,
+### GitHub Pages (automatic)
+
+`.github/workflows/deploy.yml` runs on every push to `main`,
 builds the project and publishes `dist/` to GitHub Pages
 (**Settings → Pages → Build and deployment → Source: GitHub Actions** must be enabled once).
 
-Vite `base` is set to `/KGBVBahuar/`, so the site is served at:
+Vite `base` is `/KGBVBahuar/` for this build, so the site is served at:
 
 > https://uutkarssh.github.io/KGBVBahuar/
+
+### Vercel (automatic)
+
+`vercel.json` is preconfigured (framework `vite`, `npm run build`, output `dist`,
+SPA rewrite to `/index.html`, no-cache for `sw.js`). When `process.env.VERCEL`
+is set, `vite.config.ts` builds with `base: '/'` so assets, the manifest and
+the service worker all resolve from the site root:
+
+> https://kgbv-bahuar.vercel.app/
+
+The app uses `HashRouter`, so both deployments serve every route from
+`index.html` without any server-side routing.
+
+### Local preview of both variants
+
+```bash
+npm run build                                  # GitHub Pages layout (base /KGBVBahuar/)
+npx vite preview                              # → http://localhost:4173/KGBVBahuar/
+
+VERCEL=1 npm run build                         # root layout (base /)
+npx vite preview                               # → http://localhost:4173/
+```
 
 ## Offline use / install on Android
 
@@ -64,4 +88,8 @@ src/
   components/Sheet.tsx # the exact A4 (794×1123) Hindi form
   lib/pdf.ts           # html2canvas + jsPDF export
   pages/               # Home, Checklist, Review, History, Settings
+scripts/               # headless QA scripts used to verify the fixes
+                       # (responsive sweep, tab/label audit, sheet audit,
+                       #  real PDF pipeline run + PNG border analysis)
+ANALYSIS.md            # full bug audit and what was fixed
 ```
