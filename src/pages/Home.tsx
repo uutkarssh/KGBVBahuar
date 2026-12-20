@@ -55,12 +55,16 @@ export default function Home() {
       {/* greeting */}
       <h2 className="font-hindi text-2xl sm:text-3xl mt-4">{t('greeting', { name: settings.wardenName })}</h2>
 
-      {/* hero */}
-      <section className="nb-card-lg bg-mustard mt-4 p-5 sm:p-8 relative overflow-hidden">
+      {/* hero — solid yellow in BOTH themes with fixed dark text (F) */}
+      <section className="nb-card-lg mt-4 p-5 sm:p-8 relative overflow-hidden" style={{ background: '#FFD93D', color: '#111' }}>
         <div className="absolute -right-6 -bottom-8 w-32 h-32 bg-black rotate-12 rounded-2xl hidden sm:block" aria-hidden="true" />
-        <h1 className="font-hindi text-3xl sm:text-5xl leading-tight max-w-[90%] text-black">{t('hero_title')}</h1>
-        <p className="font-hindi text-lg sm:text-xl mt-2 max-w-[85%] text-black/80">{t('hero_sub')}</p>
-        <button className="nb-btn-yellow !bg-white !text-black font-hindi !text-xl sm:!text-2xl !px-6 !py-4 mt-6" onClick={startNew}>
+        <h1 className="font-hindi text-3xl sm:text-5xl leading-tight max-w-[90%] text-[#111]">{t('hero_title')}</h1>
+        <p className="font-hindi text-lg sm:text-xl mt-2 max-w-[85%] text-[#111111]/80">{t('hero_sub')}</p>
+        <button
+          className="nb-btn font-hindi !text-xl sm:!text-2xl !px-6 !py-4 mt-6"
+          style={{ background: '#ffffff', color: '#111', borderColor: '#000', boxShadow: '4px 4px 0 #000' }}
+          onClick={startNew}
+        >
           <Play size={24} strokeWidth={2.5} />
           {t('hero_cta')}
         </button>

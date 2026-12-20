@@ -46,7 +46,7 @@ export default function Settings() {
 
       <div className="grid lg:grid-cols-2 gap-5 max-w-4xl">
         {/* language + theme */}
-        <div className="nb-card p-4 sm:p-5 flex flex-col gap-5">
+        <div className="nb-card p-4 sm:p-5 flex flex-col gap-5 min-w-0">
           <div>
             <FieldLabel>{t('s_language')}</FieldLabel>
             <Segmented<Lang>
@@ -75,7 +75,7 @@ export default function Settings() {
         </div>
 
         {/* school details */}
-        <div className="nb-card p-4 sm:p-5">
+        <div className="nb-card p-4 sm:p-5 min-w-0">
           <FieldLabel>{t('s_profile')}</FieldLabel>
           <div className="grid sm:grid-cols-2 gap-3 mt-1">
             <div className="sm:col-span-2">
@@ -102,14 +102,14 @@ export default function Settings() {
         </div>
 
         {/* backup */}
-        <div className="nb-card p-4 sm:p-5">
+        <div className="nb-card p-4 sm:p-5 min-w-0">
           <FieldLabel>{t('s_data')}</FieldLabel>
-          <div className="flex flex-wrap gap-3 mt-1">
-            <button className="nb-btn-yellow font-hindi" onClick={doExport}>
+          <div className="flex flex-col gap-3 mt-1">
+            <button className="nb-btn-yellow font-hindi w-full" onClick={doExport}>
               <Download size={18} strokeWidth={2.5} />
               {t('s_export')}
             </button>
-            <button className="nb-btn-grape font-hindi" onClick={() => fileRef.current?.click()}>
+            <button className="nb-btn-grape font-hindi w-full" onClick={() => fileRef.current?.click()}>
               <Upload size={18} strokeWidth={2.5} />
               {t('s_import')}
             </button>
@@ -125,7 +125,7 @@ export default function Settings() {
                 e.target.value = ''
               }}
             />
-            <button className="nb-btn-coral font-hindi" onClick={() => setConfirmReset(true)}>
+            <button className="nb-btn-coral font-hindi w-full" onClick={() => setConfirmReset(true)}>
               <RotateCcw size={18} strokeWidth={2.5} />
               {t('s_reset')}
             </button>
@@ -133,7 +133,7 @@ export default function Settings() {
         </div>
 
         {/* about + install + offline */}
-        <div className="nb-card p-4 sm:p-5">
+        <div className="nb-card p-4 sm:p-5 min-w-0">
           <FieldLabel>{t('s_about')}</FieldLabel>
           <div className="flex items-center gap-3 mt-1">
             <img src={logoUrl} alt={t('app_name')} className="w-14 h-14 rounded-xl border-2 border-line" />
@@ -152,7 +152,7 @@ export default function Settings() {
 
           <div className="mt-4">
             <FieldLabel>{t('s_install_title')}</FieldLabel>
-            <button className="nb-btn-yellow font-hindi" onClick={onInstallClick}>
+            <button className="nb-btn-yellow font-hindi w-full" onClick={onInstallClick}>
               <Download size={18} strokeWidth={2.5} />
               {t('install_app')}
             </button>

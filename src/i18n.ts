@@ -107,7 +107,8 @@ const hi: Dict = {
   custom_limit: 'अधिकतम 10 सामान जोड़े जा सकते हैं (क्र. 71–80)',
   search_results: 'खोज के नतीजे',
   no_results: 'कुछ नहीं मिला — वर्तनी बदलकर खोजें',
-  qty_ph: 'जैसे 25',
+  qty_ph: 'मात्रा, जैसे 25',
+  toast_none_selected: 'पहले कोई सामान चुनें, फिर PDF बनेगा',
   no_custom: 'अभी कोई अपना सामान नहीं जोड़ा गया।',
 
   review_chip: 'REVIEW • PDF • ONE PAGE • v1.0',
@@ -253,7 +254,8 @@ const en: Dict = {
   custom_limit: 'You can add up to 10 items (Sl. 71–80)',
   search_results: 'Search results',
   no_results: 'Nothing found — try another spelling',
-  qty_ph: 'e.g. 25',
+  qty_ph: 'Qty, e.g. 25',
+  toast_none_selected: 'Select some items first, then the PDF can be made',
   no_custom: 'No custom items added yet.',
 
   review_chip: 'REVIEW • PDF • ONE PAGE • v1.0',

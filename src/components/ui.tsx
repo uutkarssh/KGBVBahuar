@@ -127,8 +127,8 @@ export function StatCard({
   small?: boolean
 }) {
   return (
-    <div className={`nb-card p-3 sm:p-4 relative ${yellow ? '!bg-mustard' : ''}`}>
-      <div className="flex items-center gap-3">
+    <div className={`nb-card p-3 sm:p-4 relative ${yellow ? '!bg-mustard !text-black' : ''}`}>
+      <div className="flex items-center gap-3 min-w-0">
         <div
           className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-line bg-black text-white flex items-center justify-center shrink-0"
           aria-hidden="true"
@@ -137,7 +137,7 @@ export function StatCard({
         </div>
         <div className="min-w-0">
           <div className={`font-mono font-bold leading-none truncate ${small ? 'text-sm sm:text-lg' : 'text-xl sm:text-2xl'}`}>{value}</div>
-          <div className="font-hindi text-xs sm:text-sm opacity-70 truncate">{label}</div>
+          <div className={`font-hindi text-xs sm:text-sm truncate ${yellow ? 'text-black/75' : 'opacity-70'}`}>{label}</div>
         </div>
       </div>
       <span
