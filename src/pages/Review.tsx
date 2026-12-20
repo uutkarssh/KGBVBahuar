@@ -5,22 +5,33 @@ import { ArrowLeft, Copy, Download, FileText, Printer, Share2 } from 'lucide-rea
 import { useApp } from '../state/AppProvider'
 import { FieldLabel, MonoChip, PageTitle } from '../components/ui'
 import Sheet from '../components/Sheet'
-import { downloadBlob, exportSheetToPdf, sheetToPdfBlob } from '../lib/pdf'
+import { downloadBlob, sheetToPdfBlob } from '../lib/pdf'
 import { useToast } from '../lib/toast'
 import { MONTHS_EN, MONTHS_HI } from '../i18n'
 import { countSelected, fmtDateForPrint } from '../types'
 import { ITEMS, UNIT_HI } from '../data/items'
+import { getFsState, onFsChange, pickFolder, saveFileInFolder, isFsPrompted, setFsPrompted } from '../lib/fs'
+import { requestPersist } from '../lib/storage'
 
 function fileName(monthIndex: number, session: string) {
   return `KGBV_Maangpatra_${MONTHS_EN[monthIndex]}_${session.replace(/\//g, '-')}.pdf`
 }
 
 export default function Review() {
-  const { t, lang, draft, settings, updateDraft, historyEntry, saveHistory, replaceDraft } = useApp()
+  const { t, lang, draft, settings, updateDraft, historyEntry, saveHistory, replaceDraft, exportData, setLastPdf, setLastBackup } = useApp()
   const toast = useToast()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [busy, setBusy] = useState(false)
+
+  // after-export dialog (backup offer + first-time file-access prompt)
+  const [showAfter, setShowAfter] = useState(false)
+  const [fsState, setFsState] = useState(getFsState())
+  const [fsPrompted, setFsPromptedFlag] = useState(true)
+  useEffect(() => onFsChange(() => setFsState(getFsState())), [])
+  useEffect(() => {
+    void isFsPrompted().then((v) => setFsPromptedFlag(v))
+  }, [])
 
   const histId = params.get('id')
   const entry = useMemo(() => historyEntry(histId), [historyEntry, histId])
@@ -49,19 +60,69 @@ export default function Review() {
     if (!sheetEl || busy) return
     setBusy(true)
     try {
-      await exportSheetToPdf(sheetEl, fileName(data.monthIndex, settings.session))
-      if (!histMode) {
-        saveHistory()
-        localStorage.setItem('kgbv.lastPdf', String(Date.now()))
-      }
+      const blob = await sheetToPdfBlob(sheetEl)
+      const name = fileName(data.monthIndex, settings.session)
+      downloadBlob(blob, name)
       toast.push(t('toast_pdf_ok'))
-      toast.push(t('toast_saved_history'), 'info')
+      if (!histMode) {
+        saveHistory(blob)
+        setLastPdf(Date.now())
+        void requestPersist()
+        toast.push(t('toast_saved_history'))
+        // auto-save into the connected folder (if she granted access)
+        if (getFsState().ready) {
+          const okPdf = await saveFileInFolder(name, blob)
+          const okJson = await saveFileInFolder(
+            'history.json',
+            new Blob([exportData()], { type: 'application/json' }),
+          )
+          if (okPdf && okJson) {
+            setLastBackup(Date.now())
+            toast.push(t('fs_saved_toast'))
+          }
+        }
+        setShowAfter(true)
+      }
     } catch {
-      /* ignore */
+      toast.push(t('toast_save_fail'), 'danger')
     } finally {
       setBusy(false)
     }
-  }, [busy, data, settings, histMode, saveHistory, toast, t])
+  }, [busy, data, settings, histMode, saveHistory, setLastPdf, setLastBackup, exportData, toast, t])
+
+  // "Share/Save backup" (JSON) offered after each export
+  const doBackup = useCallback(async () => {
+    try {
+      const stamp = new Date().toISOString().slice(0, 10)
+      const name = `KGBV_Backup_${stamp}.json`
+      const json = exportData()
+      const file = new File([json], name, { type: 'application/json' })
+      const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean }
+      if (nav.canShare && nav.canShare({ files: [file] })) {
+        await nav.share({ files: [file], title: name })
+      } else {
+        downloadBlob(new Blob([json], { type: 'application/json' }), name)
+      }
+      setLastBackup(Date.now())
+      toast.push(t('toast_backup_ok'))
+      setShowAfter(false)
+    } catch (err) {
+      if ((err as DOMException)?.name === 'AbortError') return // share sheet cancelled
+      toast.push(t('toast_backup_fail'), 'danger')
+    }
+  }, [exportData, setLastBackup, toast, t])
+
+  const grantFolderNow = useCallback(async () => {
+    const ok = await pickFolder()
+    await setFsPrompted()
+    setFsPromptedFlag(true)
+    toast.push(ok ? t('fs_connected') : t('fs_regrant_fail'), ok ? 'ok' : 'danger')
+  }, [toast, t])
+
+  const askLater = useCallback(async () => {
+    await setFsPrompted()
+    setFsPromptedFlag(true)
+  }, [])
 
   const doShare = useCallback(async () => {
     const sheetEl = document.getElementById('pdf-sheet')
@@ -260,6 +321,44 @@ export default function Review() {
           </div>
         </div>
       </div>
+
+      {/* after-export dialog: backup offer + one-time file-access prompt */}
+      {showAfter && (
+        <div
+          className="fixed inset-0 z-[95] bg-black/60 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('backup_title')}
+        >
+          <div className="nb-card-lg p-5 w-full max-w-md">
+            <h2 className="font-hindi text-2xl">{t('backup_title')}</h2>
+            <p className="font-hindi text-base mt-2 opacity-80 leading-relaxed">{t('backup_desc')}</p>
+            <div className="flex flex-col gap-3 mt-5">
+              <button className="nb-btn-yellow font-hindi w-full" onClick={doBackup}>
+                <Share2 size={18} strokeWidth={2.5} />
+                {t('backup_save')}
+              </button>
+              {fsState.supported && !fsState.ready && !fsPrompted && (
+                <div className="border-t-[3px] border-dashed border-line pt-4">
+                  <h3 className="font-hindi text-lg">{t('fs_prompt_title')}</h3>
+                  <p className="font-hindi text-sm leading-relaxed mt-1 opacity-75">{t('fs_prompt_desc')}</p>
+                  <div className="grid grid-cols-2 gap-3 mt-3">
+                    <button className="nb-btn-white font-hindi" onClick={grantFolderNow}>
+                      {t('fs_now')}
+                    </button>
+                    <button className="nb-btn-coral font-hindi" onClick={askLater}>
+                      {t('fs_later')}
+                    </button>
+                  </div>
+                </div>
+              )}
+              <button className="nb-btn-black font-hindi w-full" onClick={() => setShowAfter(false)}>
+                {t('close')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* hidden capture + print sheet (portal so print CSS can hide #root) */}
       {typeof document !== 'undefined' &&

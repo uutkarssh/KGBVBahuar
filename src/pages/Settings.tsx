@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Download, RotateCcw, Upload } from 'lucide-react'
 import { useApp } from '../state/AppProvider'
 import { ConfirmModal, FieldLabel, PageTitle, Segmented } from '../components/ui'
+import FileAccessCard from '../components/FileAccessCard'
 import { useToast } from '../lib/toast'
 import { downloadBlob } from '../lib/pdf'
 import { useInstallPrompt, useOfflineReady, useOnline } from '../lib/pwa'
@@ -9,8 +10,13 @@ import { APP_VERSION } from '../types'
 import type { Lang, ThemeMode } from '../types'
 import logoUrl from '../assets/logo.png'
 
+function fmtBackup(ts: number) {
+  const d = new Date(ts)
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 export default function Settings() {
-  const { t, lang, setLang, theme, setTheme, settings, setSettings, exportData, importData, resetAll } = useApp()
+  const { t, lang, setLang, theme, setTheme, settings, setSettings, exportData, importData, resetAll, lastBackup } = useApp()
   const toast = useToast()
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -129,8 +135,14 @@ export default function Settings() {
               <RotateCcw size={18} strokeWidth={2.5} />
               {t('s_reset')}
             </button>
+            <p className="font-mono text-xs opacity-70 text-center">
+              {t('backup_last')}: {lastBackup ? fmtBackup(lastBackup) : t('never')}
+            </p>
           </div>
         </div>
+
+        {/* optional: save every PDF + history.json into a real folder */}
+        <FileAccessCard />
 
         {/* about + install + offline */}
         <div className="nb-card p-4 sm:p-5 min-w-0">
