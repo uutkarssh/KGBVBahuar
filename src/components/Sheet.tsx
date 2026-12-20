@@ -43,57 +43,82 @@ function buildRows(draft: Draft): { left: Row[]; right: Row[] } {
   return { left, right }
 }
 
+/** Bold SVG tick drawn in the "अनुमानित आवश्यकता" column. */
 function TickMark() {
   return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
-      <path d="M3 13 L9 19 L21 5" stroke="#000" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 13 L9 19 L21 5" stroke="#000" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
+
+/**
+ * Devanagari vowel signs / matras combine with the base consonant and take
+ * (almost) no horizontal space, so the printable width of a name is better
+ * estimated from the count of base characters.
+ */
+const COMBINING = /[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]/g
+
+function nameFont(name: string): number {
+  const adv = name.replace(COMBINING, '').length
+  if (adv <= 28) return 9
+  if (adv <= 34) return 8.3
+  return 7.6
+}
+
+const COLS = [30, 44, 170, 82, 52] // = 378
 
 function Table({ rows }: { rows: Row[] }) {
   return (
     <table
       style={{
         width: 378,
-        borderCollapse: 'collapse',
         tableLayout: 'fixed',
-        fontSize: 7.5,
+        fontSize: 9,
       }}
     >
       <colgroup>
-        <col style={{ width: 32 }} />
-        <col style={{ width: 46 }} />
-        <col style={{ width: 176 }} />
-        <col style={{ width: 82 }} />
-        <col style={{ width: 42 }} />
+        <col style={{ width: COLS[0] }} />
+        <col style={{ width: COLS[1] }} />
+        <col style={{ width: COLS[2] }} />
+        <col style={{ width: COLS[3] }} />
+        <col style={{ width: COLS[4] }} />
       </colgroup>
       <thead>
         <tr style={{ height: 24 }}>
-          <th className="sh" style={{ fontSize: 7.5 }}>क्र0सं0</th>
-          <th className="sh" style={{ fontSize: 7.5 }}>सामान कोड</th>
-          <th className="sh" style={{ fontSize: 7.5 }}>सामान का नाम / विवरण</th>
-          <th className="sh" style={{ fontSize: 6.8 }}>अनुमानित आवश्यकता</th>
-          <th className="sh" style={{ fontSize: 6.8 }}>मात्रा (इकाई)</th>
+          <th className="sh" style={{ height: 24, fontSize: 8 }}>क्र0सं0</th>
+          <th className="sh" style={{ height: 24, fontSize: 7.5 }}>सामान कोड</th>
+          <th className="sh" style={{ height: 24, fontSize: 8.5 }}>सामान का नाम / विवरण</th>
+          <th className="sh" style={{ height: 24, fontSize: 8 }}>अनुमानित आवश्यकता</th>
+          <th className="sh" style={{ height: 24, fontSize: 7.5 }}>मात्रा (इकाई)</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.serial} style={{ height: 21 }}>
-            <td className="sc" style={{ textAlign: 'center' }}>{r.serial}</td>
-            <td className="sc" style={{ textAlign: 'center' }}>{r.code ?? ''}</td>
-            <td className="sc" style={{ textAlign: 'left', fontSize: r.name.length > 36 ? 6.6 : r.name.length > 44 ? 6 : 7.5 }}>
+            <td className="sc" style={{ height: 21, textAlign: 'center' }}>{r.serial}</td>
+            <td className="sc" style={{ height: 21, textAlign: 'center' }}>{r.code ?? ''}</td>
+            <td className="sc" style={{ height: 21, textAlign: 'left', fontSize: nameFont(r.name) }}>
               {r.name}
             </td>
-            <td className="sc" style={{ textAlign: 'center', fontWeight: 700 }}>
+            <td className="sc" style={{ height: 21, textAlign: 'center', fontWeight: 700 }}>
               {r.checked ? (
-                <>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 3,
+                    verticalAlign: 'middle',
+                    lineHeight: 1,
+                  }}
+                >
                   <TickMark />
-                  {r.qty ? <span style={{ marginLeft: 2 }}>{r.qty}</span> : null}
-                </>
+                  {r.qty ? <span>{r.qty}</span> : null}
+                </span>
               ) : null}
             </td>
-            <td className="sc" style={{ textAlign: 'center' }}>{r.unit}</td>
+            <td className="sc" style={{ height: 21, textAlign: 'center' }}>{r.unit}</td>
           </tr>
         ))}
       </tbody>
@@ -140,8 +165,9 @@ export default function Sheet({
         </div>
       </div>
 
-      {/* two side-by-side tables */}
-      <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+      {/* two side-by-side tables — flex-start so the shorter right table
+          is never stretched and its rows keep the fixed 21px height */}
+      <div style={{ display: 'flex', gap: 6, marginTop: 6, alignItems: 'flex-start' }}>
         <Table rows={left} />
         <Table rows={right} />
       </div>
